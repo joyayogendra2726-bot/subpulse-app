@@ -225,6 +225,25 @@
     .sop-section p, .sop-section li { font-size: 12.5px; color: var(--text); line-height: 1.5; }
     .sop-section ul { padding-left: 16px; margin-top: 4px; }
     .sop-section li { margin-bottom: 3px; }
+
+    .tag-hike { background: rgba(244, 63, 94, 0.16); color: #FB7185; border: 1px solid rgba(244, 63, 94, 0.35); }
+    .streak-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(56, 189, 248, 0.08)); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 14px; padding: 11px 13px; margin-bottom: 12px; flex-wrap: wrap; }
+    .streak-info { display: flex; flex-direction: column; gap: 2px; }
+    .streak-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .streak-sub { font-size: 11.5px; color: var(--muted); }
+    .cal-card { padding: 13px; margin-bottom: 12px; }
+    .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .cal-dow { font-size: 10.5px; font-weight: 700; color: var(--muted); padding-bottom: 4px; }
+    .cal-cell { background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 6px 2px; min-height: 36px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; font-size: 11.5px; font-weight: 600; color: var(--text); position: relative; }
+    .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-cell.today { border-color: var(--accent-2); box-shadow: 0 0 0 1px var(--accent-2) inset; }
+    .cal-cell.due-soon { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.45); color: #FCD34D; }
+    .cal-cell.heavy { background: rgba(244, 63, 94, 0.16); border-color: rgba(244, 63, 94, 0.45); color: #FDA4AF; }
+    .cal-cell.paid-day { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.45); color: #6EE7B7; }
+    .cal-dot { width: 5px; height: 5px; border-radius: 999px; background: currentColor; }
+    .cal-detail { margin-top: 9px; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); font-size: 12px; color: var(--muted); border: 1px solid var(--border); }
+    .receipt-thumb { width: 100%; max-height: 110px; object-fit: contain; border-radius: 10px; border: 1px solid var(--border); margin-top: 6px; background: #000; }
   </style>
 </head>
 <body>
@@ -371,6 +390,14 @@
 
     <!-- DAILY EXPENSE QUICK-LOG + 50/30/20 TAB -->
     <section id="tab-daily" class="tab-pane">
+      <div class="streak-bar">
+        <div class="streak-info">
+          <div class="streak-title" id="noSpendStreakTxt">🔥 0 No-Spend Days This Month</div>
+          <div class="streak-sub" id="noSpendSubTxt">Tap when you spend 0 on wants today</div>
+        </div>
+        <button id="toggleNoSpendBtn" class="btn-primary" style="padding:7px 12px;font-size:12px;">✓ Mark Today 0-Spend</button>
+      </div>
+
       <div class="card hero-card">
         <div class="hero-label">This Month's Daily Expenses</div>
         <div class="hero-amount" id="dailyTabTotal">₹0</div>
@@ -478,6 +505,16 @@
 
     <!-- HISTORY TAB -->
     <section id="tab-history" class="tab-pane">
+      <div class="card cal-card">
+        <div class="cal-head">
+          <button id="calPrevBtn" class="icon-btn" style="padding:5px 10px;">◀</button>
+          <div class="section-title" id="calMonthTitle">Bill Calendar</div>
+          <button id="calNextBtn" class="icon-btn" style="padding:5px 10px;">▶</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-detail" id="calDetail">Tap any highlighted date to see bills due or paid.</div>
+      </div>
+
       <div class="card hero-card">
         <div class="hero-label">Total Logged Payments</div>
         <div class="hero-amount" id="historyTotalPaid">₹0</div>
@@ -690,6 +727,14 @@
           <label class="form-label" for="subNote">Custom Note / Consumer No. (Optional)</label>
           <input id="subNote" class="form-control" type="text" placeholder="e.g. Torrent Power #4521 or HDFC Auto-Debit" />
         </div>
+        <div class="form-group">
+          <label class="form-label" for="subReceiptFile">📎 Attach Bill / Warranty Receipt (Pro • Offline)</label>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input id="subReceiptFile" class="form-control" type="file" accept="image/*" style="flex:1;padding:6px;" />
+            <button type="button" id="clearReceiptBtn" class="icon-btn" style="display:none;">Remove</button>
+          </div>
+          <img id="subReceiptPreview" class="receipt-thumb" alt="Receipt Preview" style="display:none;" />
+        </div>
         <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px;">
           <button type="button" id="cancelModalBtn" class="btn-secondary">Cancel</button>
           <button type="submit" class="btn-primary">Save Tracker</button>
@@ -824,7 +869,21 @@
   </div>
 
   <!-- SUBSCRIPTION PAYWALL MODAL -->
-    <!-- INBUILT ENGLISH SOP / USER GUIDE MODAL -->
+    <!-- RECEIPT VIEWER MODAL -->
+  <div id="receiptModal" class="modal-backdrop">
+    <div class="modal-sheet" style="max-height:86vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 id="receiptModalTitle" style="font-size:16px;font-weight:700;">📎 Bill / Warranty Receipt</h3>
+        <button id="closeReceiptBtn" class="icon-btn">✕ Close</button>
+      </div>
+      <img id="receiptFullImg" style="width:100%;max-height:60vh;object-fit:contain;border-radius:12px;border:1px solid var(--border);background:#000;" alt="Saved Receipt" />
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;">
+        <a id="downloadReceiptLink" class="btn-primary" download="subpulse-receipt.jpg" style="text-decoration:none;display:inline-flex;align-items:center;">Download Image</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- INBUILT ENGLISH SOP / USER GUIDE MODAL -->
   <div id="sopModal" class="modal-backdrop">
     <div class="modal-sheet" style="max-height: 86vh; overflow-y: auto;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;position:sticky;top:0;background:var(--bg);padding:4px 0 8px;z-index:2;border-bottom:1px solid var(--border);">
@@ -902,7 +961,17 @@
       </div>
 
       <div class="sop-section">
-        <h4>9. Navigation &amp; Free Trial</h4>
+        <h4>9. Smart Calendar, Price-Hike Alerts, No-Spend Streak &amp; Receipts</h4>
+        <ul>
+          <li><strong>One-Tap ✓ Paid &amp; Calendar Heatmap:</strong> Tap <strong>✓ Paid</strong> on any bill to log it to History and auto-advance its next due date. View all due and paid dates on the <strong>History → Bill Calendar</strong> grid.</li>
+          <li><strong>Price-Hike Detector:</strong> Editing a bill to a higher amount automatically flags a <strong>↑ Price Hike</strong> badge showing monthly &amp; yearly cost increase.</li>
+          <li><strong>No-Spend Day Streak:</strong> Tap <strong>✓ Mark Today 0-Spend</strong> in the <strong>Daily</strong> tab to build your monthly zero-spend streak.</li>
+          <li><strong>Offline Receipt Vault (Pro):</strong> Attach compressed bill or warranty photos directly inside any bill/EMI tracker.</li>
+        </ul>
+      </div>
+
+      <div class="sop-section">
+        <h4>10. Navigation &amp; Free Trial</h4>
         <ul>
           <li><strong>Step-by-Step Back Button:</strong> Pressing Android Back closes open popups first, steps back through previous tabs, returns to Home, and asks once more before exiting.</li>
           <li><strong>7-Day Full-Access Trial:</strong> Enjoy all Pro features free for 7 days, then upgrade to Monthly, Yearly, or Lifetime Guardian Pro.</li>
@@ -1068,6 +1137,7 @@
       sortBy: 'due',
       search: '',
       customCategories: [],
+      noSpendDays: [],
       items: DEFAULT_ITEMS,
       dailyExpenses: DEFAULT_DAILY,
       goals: [{ id: 'g1', name: 'Emergency Fund', target: 50000, saved: 12000 }],
@@ -1359,7 +1429,7 @@
       renderDaily();
       renderGoals();
       renderSimulator(state.items, monthlyBills);
-      renderHistory();
+      renderHistory(); renderBillCalendar(); renderNoSpendStreak();
       calcEmiSaver();
     }
 
@@ -1568,6 +1638,7 @@
         const dueText = days < 0 ? 'Overdue' : days === 0 ? 'Due Today' : `Due in ${days}d`;
         const trialBadge = i.isTrial ? `<span class="tag-mini">TRIAL</span>` : '';
         const emiBadge = i.emisLeft > 0 ? `<span class="tag-mini tag-emi">${i.emisLeft} EMIs left</span>` : '';
+        const hikeBadge = (i.prevAmount && i.amount > i.prevAmount) ? `<span class="tag-mini tag-hike">↑ +${fmt(i.amount - i.prevAmount)}/mo</span>` : '';
         const noteHtml = i.note ? `<div class="sub-note">${escapeHtml(i.note)}</div>` : '';
         return `
           <div class="sub-item ${i.paused ? 'paused' : ''}">
@@ -1575,7 +1646,7 @@
               <div class="sub-left">
                 <div class="sub-icon" style="background:${color}22;color:${color};">${escapeHtml(initial)}</div>
                 <div class="sub-info">
-                  <div class="sub-name">${escapeHtml(i.name)} ${trialBadge} ${emiBadge}</div>
+                  <div class="sub-name">${escapeHtml(i.name)} ${trialBadge} ${emiBadge} ${hikeBadge}</div>
                   <div class="sub-meta">${escapeHtml(i.category)} • ${dueText} (${i.nextDate})</div>
                   ${noteHtml}
                 </div>
@@ -1587,6 +1658,7 @@
             <div class="sub-actions">
               <button class="icon-btn paid" onclick="markPaid('${i.id}')">✓ Paid</button>
               <button class="icon-btn" onclick="openSplit('${i.id}')">💬 Split</button>
+              ${i.receiptImg ? `<button class="icon-btn" onclick="viewReceipt('${i.id}')">📎 Receipt</button>` : ''}
               <button class="icon-btn" onclick="exportCalendar('${i.id}')">📅</button>
               <button class="icon-btn" onclick="togglePause('${i.id}')">${i.paused ? 'Resume' : 'Pause'}</button>
               <button class="icon-btn" onclick="openEdit('${i.id}')">Edit</button>
@@ -1729,6 +1801,8 @@
       document.getElementById('subEmisLeft').value = item.emisLeft || '';
       document.getElementById('subTrial').checked = Boolean(item.isTrial);
       document.getElementById('subNote').value = item.note || '';
+      pendingReceiptData = item.receiptImg || '';
+      updateReceiptPreviewUI();
       document.getElementById('itemModal').classList.add('open');
     };
 
@@ -1744,6 +1818,8 @@
       document.getElementById('customDaysGroup').style.display = 'none';
       populateCategoryDropdown('Utilities');
       document.getElementById('subDate').value = addDaysISO(7);
+      pendingReceiptData = '';
+      updateReceiptPreviewUI();
       document.getElementById('itemModal').classList.add('open');
     }
 
@@ -1801,6 +1877,159 @@
       `;
       document.getElementById('reportModal').classList.add('open');
     }
+
+
+    // === NEW FEATURES: NO-SPEND STREAK, CALENDAR HEATMAP, RECEIPT VAULT ===
+    let pendingReceiptData = '';
+    let calViewDate = new Date();
+
+    function updateReceiptPreviewUI() {
+      const img = document.getElementById('subReceiptPreview');
+      const clr = document.getElementById('clearReceiptBtn');
+      const fileInp = document.getElementById('subReceiptFile');
+      if (fileInp) fileInp.value = '';
+      if (pendingReceiptData) {
+        img.src = pendingReceiptData;
+        img.style.display = 'block';
+        clr.style.display = 'inline-flex';
+      } else {
+        img.removeAttribute('src');
+        img.style.display = 'none';
+        clr.style.display = 'none';
+      }
+    }
+
+    document.getElementById('subReceiptFile').addEventListener('change', (e) => {
+      if (!hasProAccess()) {
+        e.target.value = '';
+        openModalById('proModal');
+        showToast('Offline Receipt Vault is a Pro Feature');
+        return;
+      }
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 720;
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          pendingReceiptData = canvas.toDataURL('image/jpeg', 0.65);
+          updateReceiptPreviewUI();
+          showToast('Receipt attached & compressed!');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('clearReceiptBtn').addEventListener('click', () => {
+      pendingReceiptData = '';
+      updateReceiptPreviewUI();
+    });
+
+    window.viewReceipt = function(id) {
+      if (!hasProAccess()) { openModalById('proModal'); showToast('Receipt Vault is a Pro Feature'); return; }
+      const item = state.items.find(x => x.id === id);
+      if (!item || !item.receiptImg) return;
+      document.getElementById('receiptModalTitle').textContent = `📎 ${item.name} Receipt`;
+      document.getElementById('receiptFullImg').src = item.receiptImg;
+      document.getElementById('downloadReceiptLink').href = item.receiptImg;
+      openModalById('receiptModal');
+    };
+
+    document.getElementById('closeReceiptBtn').addEventListener('click', () => closeModalById('receiptModal'));
+    document.getElementById('receiptModal').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('receiptModal')) closeModalById('receiptModal');
+    });
+
+    function renderNoSpendStreak() {
+      if (!Array.isArray(state.noSpendDays)) state.noSpendDays = [];
+      const today = addDaysISO(0);
+      const ym = today.slice(0, 7);
+      const monthCount = state.noSpendDays.filter(d => d.startsWith(ym)).length;
+      const isTodayMarked = state.noSpendDays.includes(today);
+      document.getElementById('noSpendStreakTxt').textContent = `🔥 ${monthCount} No-Spend Day${monthCount === 1 ? '' : 's'} This Month`;
+      document.getElementById('noSpendSubTxt').textContent = isTodayMarked ? 'Great discipline! Today marked 0-Spend.' : 'Tap when you spend 0 on wants today';
+      const btn = document.getElementById('toggleNoSpendBtn');
+      btn.textContent = isTodayMarked ? '✓ Today Marked (Undo)' : '✓ Mark Today 0-Spend';
+      btn.className = isTodayMarked ? 'btn-secondary' : 'btn-primary';
+    }
+
+    document.getElementById('toggleNoSpendBtn').addEventListener('click', () => {
+      if (!Array.isArray(state.noSpendDays)) state.noSpendDays = [];
+      const today = addDaysISO(0);
+      const idx = state.noSpendDays.indexOf(today);
+      if (idx >= 0) {
+        state.noSpendDays.splice(idx, 1);
+        showToast('Removed today from No-Spend streak');
+      } else {
+        state.noSpendDays.push(today);
+        showToast('🔥 Awesome! Today logged as 0-Spend Day!');
+      }
+      saveState();
+      renderNoSpendStreak();
+    });
+
+    function renderBillCalendar() {
+      const grid = document.getElementById('calGrid');
+      const titleEl = document.getElementById('calMonthTitle');
+      const detailEl = document.getElementById('calDetail');
+      if (!grid || !titleEl) return;
+
+      const y = calViewDate.getFullYear();
+      const m = calViewDate.getMonth();
+      const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      titleEl.textContent = `${monthNames[m]} ${y}`;
+
+      const firstDay = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const todayISO = addDaysISO(0);
+      const dows = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+
+      let htmlCells = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+      for (let i = 0; i < firstDay; i++) htmlCells += `<div class="cal-cell empty"></div>`;
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dueItems = state.items.filter(it => !it.paused && it.nextDate === iso);
+        const paidItems = (state.history || []).filter(h => h.paidOn === iso);
+        let cls = 'cal-cell';
+        if (iso === todayISO) cls += ' today';
+        if (dueItems.length >= 2) cls += ' heavy';
+        else if (dueItems.length === 1) cls += ' due-soon';
+        else if (paidItems.length > 0) cls += ' paid-day';
+        const dot = (dueItems.length || paidItems.length) ? '<span class="cal-dot"></span>' : '';
+        htmlCells += `<button type="button" class="${cls}" data-caliso="${iso}"><span>${day}</span>${dot}</button>`;
+      }
+      grid.innerHTML = htmlCells;
+
+      grid.querySelectorAll('.cal-cell[data-caliso]').forEach(cell => {
+        cell.addEventListener('click', () => {
+          const iso = cell.dataset.caliso;
+          const dueItems = state.items.filter(it => !it.paused && it.nextDate === iso);
+          const paidItems = (state.history || []).filter(h => h.paidOn === iso);
+          const parts = [];
+          if (dueItems.length) parts.push(`Due: ${dueItems.map(x => `${escapeHtml(x.name)} (${fmt(x.amount)})`).join(', ')}`);
+          if (paidItems.length) parts.push(`Paid: ${paidItems.map(x => `${escapeHtml(x.name)} (${fmt(x.amount)})`).join(', ')}`);
+          detailEl.innerHTML = parts.length ? `<strong>${iso}:</strong> ${parts.join(' • ')}` : `<strong>${iso}:</strong> No bills due or paid.`;
+        });
+      });
+    }
+
+    document.getElementById('calPrevBtn').addEventListener('click', () => {
+      calViewDate = new Date(calViewDate.getFullYear(), calViewDate.getMonth() - 1, 1);
+      renderBillCalendar();
+    });
+    document.getElementById('calNextBtn').addEventListener('click', () => {
+      calViewDate = new Date(calViewDate.getFullYear(), calViewDate.getMonth() + 1, 1);
+      renderBillCalendar();
+    });
 
     // Event Listeners
     document.getElementById('skipSplashBtn').addEventListener('click', hideSplash);
@@ -1982,16 +2211,23 @@
       }
       const cycle = document.getElementById('subCycle').value;
       const customDays = Math.max(1, parseInt(document.getElementById('subCustomDays').value, 10) || 30);
+      const existingItem = id ? state.items.find(x => x.id === id) : null;
+      const newAmt = parseFloat(document.getElementById('subAmount').value) || 0;
+      let prevAmt = existingItem ? (existingItem.prevAmount || 0) : 0;
+      if (existingItem && newAmt > existingItem.amount) prevAmt = existingItem.amount;
+      else if (existingItem && newAmt < existingItem.amount) prevAmt = 0;
       const payload = {
         id: id || String(Date.now()),
         name: document.getElementById('subName').value.trim(),
-        amount: parseFloat(document.getElementById('subAmount').value) || 0,
+        amount: newAmt,
+        prevAmount: prevAmt,
         cycle, customDays, category: cat,
         nextDate: document.getElementById('subDate').value,
         emisLeft: parseInt(document.getElementById('subEmisLeft').value, 10) || 0,
         isTrial: document.getElementById('subTrial').checked,
         note: document.getElementById('subNote').value.trim(),
-        paused: false
+        receiptImg: pendingReceiptData || '',
+        paused: existingItem ? !!existingItem.paused : false
       };
       if (id) {
         const idx = state.items.findIndex(x => x.id === id);
@@ -2046,7 +2282,7 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab, true));
     });
 
-    const MODAL_STACK_IDS = ['sopModal', 'reportModal', 'proModal', 'goalModal', 'splitModal', 'dailyModal', 'itemModal'];
+    const MODAL_STACK_IDS = ['receiptModal', 'sopModal', 'reportModal', 'proModal', 'goalModal', 'splitModal', 'dailyModal', 'itemModal'];
 
     function openModalById(id) {
       const el = document.getElementById(id);
@@ -2114,6 +2350,22 @@
     }
 
     let capBackRegistered = false;
+    let historyGuardActive = false;
+
+    function enableHistoryBackGuard() {
+      if (historyGuardActive) return;
+      try {
+        history.pushState({ subpulseGuard: true }, '');
+        history.pushState({ subpulseGuard: true }, '');
+        window.addEventListener('popstate', () => {
+          if (capBackRegistered) return;
+          handleBackNavigation();
+          try { history.pushState({ subpulseGuard: true }, ''); } catch (e) {}
+        });
+        historyGuardActive = true;
+      } catch (e) {}
+    }
+
     function registerBackHandlers() {
       try {
         const AppPlugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
@@ -2122,6 +2374,9 @@
           capBackRegistered = true;
         }
       } catch (e) {}
+      if (!capBackRegistered) {
+        enableHistoryBackGuard();
+      }
     }
 
     document.addEventListener('backbutton', (e) => {
@@ -2129,15 +2384,13 @@
       handleBackNavigation();
     }, false);
 
-    try {
-      if (!window.Capacitor || !window.Capacitor.isNativePlatform || !window.Capacitor.isNativePlatform()) {
-        history.pushState({ subpulseGuard: true }, '');
-        window.addEventListener('popstate', () => {
-          handleBackNavigation();
-          history.pushState({ subpulseGuard: true }, '');
-        });
-      }
-    } catch (e) {}
+    window.addEventListener('load', registerBackHandlers);
+    let backPollCount = 0;
+    const backPollTimer = setInterval(() => {
+      registerBackHandlers();
+      backPollCount++;
+      if (capBackRegistered || backPollCount >= 15) clearInterval(backPollTimer);
+    }, 300);
 
     document.getElementById('openSopBtn').addEventListener('click', () => openModalById('sopModal'));
     document.getElementById('settingsSopBtn').addEventListener('click', () => openModalById('sopModal'));
