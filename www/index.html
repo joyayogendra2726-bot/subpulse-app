@@ -2381,6 +2381,10 @@
     }
 
     function registerBackHandlers() {
+      if (window.NativeAndroid) {
+        capBackRegistered = true;
+        return;
+      }
       try {
         const AppPlugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
         if (!capBackRegistered && AppPlugin && typeof AppPlugin.addListener === 'function') {
@@ -2547,7 +2551,15 @@
     });
 
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+      const isNativeApp = !!(window.NativeAndroid || (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()));
+      if (isNativeApp) {
+        navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
+        if (window.caches && caches.keys) {
+          caches.keys().then(keys => keys.forEach(k => caches.delete(k))).catch(() => {});
+        }
+      } else {
+        window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+      }
     }
 
     document.addEventListener('deviceready', () => { initPlayBilling(); registerBackHandlers(); }, false);
