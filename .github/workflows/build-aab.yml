@@ -77,6 +77,7 @@ jobs:
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   if (this.bridge != null && this.bridge.getWebView() != null) {
+                      this.bridge.getWebView().clearCache(false);
                       this.bridge.getWebView().addJavascriptInterface(new Object() {
                           @JavascriptInterface
                           public void exitApp() {
@@ -90,10 +91,22 @@ jobs:
                           if (bridge != null && bridge.getWebView() != null) {
                               bridge.getWebView().post(() ->
                                   bridge.getWebView().evaluateJavascript(
-                                      "if (typeof window.handleBackNavigation === 'function') { window.handleBackNavigation(); }",
-                                      null
+                                      "(function(){ if (typeof window.handleBackNavigation === 'function') { window.handleBackNavigation(); return 'OK'; } return 'NO_FN'; })()",
+                                      value -> {
+                                          if (value == null || !value.contains("OK")) {
+                                              runOnUiThread(() -> {
+                                                  if (bridge.getWebView().canGoBack()) {
+                                                      bridge.getWebView().goBack();
+                                                  } else {
+                                                      finish();
+                                                  }
+                                              });
+                                          }
+                                      }
                                   )
                               );
+                          } else {
+                              finish();
                           }
                       }
                   });
