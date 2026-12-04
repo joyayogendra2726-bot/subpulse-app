@@ -1,4 +1,4 @@
-const CACHE_NAME = 'subpulse-v8';
+const CACHE_NAME = 'subpulse-v10';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -16,5 +16,15 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
+  if (e.request.mode === 'navigate' || (e.request.url && e.request.url.endsWith('index.html'))) {
+    e.respondWith(
+      fetch(e.request).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((c) => c.put(e.request, copy));
+        return res;
+      }).catch(() => caches.match(e.request))
+    );
+    return;
+  }
   e.respondWith(caches.match(e.request).then((res) => res || fetch(e.request)));
 });
