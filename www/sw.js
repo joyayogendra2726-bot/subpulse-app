@@ -1,4 +1,4 @@
-const CACHE_NAME = 'subpulse-v11';
+const CACHE_NAME = 'subpulse-v12';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
