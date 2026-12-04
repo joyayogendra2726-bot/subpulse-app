@@ -2285,6 +2285,7 @@
     const MODAL_STACK_IDS = ['receiptModal', 'sopModal', 'reportModal', 'proModal', 'goalModal', 'splitModal', 'dailyModal', 'itemModal'];
 
     function openModalById(id) {
+      pushBrowserBackState();
       const el = document.getElementById(id);
       if (el) el.classList.add('open');
     }
@@ -2303,6 +2304,12 @@
     }
 
     function exitAppSafely() {
+      try {
+        if (window.NativeAndroid && typeof window.NativeAndroid.exitApp === 'function') {
+          window.NativeAndroid.exitApp();
+          return;
+        }
+      } catch (e) {}
       try {
         if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && typeof window.Capacitor.Plugins.App.exitApp === 'function') {
           window.Capacitor.Plugins.App.exitApp();
@@ -2352,16 +2359,23 @@
     let capBackRegistered = false;
     let historyGuardActive = false;
 
+    window.handleBackNavigation = handleBackNavigation;
+
+    function pushBrowserBackState() {
+      if (window.NativeAndroid || capBackRegistered) return;
+      try { history.pushState({ subpulseGuard: true }, ''); } catch (e) {}
+    }
+
     function enableHistoryBackGuard() {
-      if (historyGuardActive) return;
+      if (historyGuardActive || window.NativeAndroid) return;
       try {
         history.pushState({ subpulseGuard: true }, '');
-        history.pushState({ subpulseGuard: true }, '');
         window.addEventListener('popstate', () => {
-          if (capBackRegistered) return;
+          if (capBackRegistered || window.NativeAndroid) return;
           handleBackNavigation();
-          try { history.pushState({ subpulseGuard: true }, ''); } catch (e) {}
+          pushBrowserBackState();
         });
+        document.addEventListener('pointerdown', pushBrowserBackState, { passive: true, once: true });
         historyGuardActive = true;
       } catch (e) {}
     }
