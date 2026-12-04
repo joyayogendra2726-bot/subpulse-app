@@ -75,7 +75,7 @@
     .brand-title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
     .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; }
     .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: auto; }
-    .currency-select { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 6px 8px; font-size: 12px; font-weight: 600; cursor: pointer; width: 88px; }
+    .currency-select { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 6px 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; width: 78px; }
     .pro-pill { background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), var(--emerald-dim)); border: 1px solid rgba(245, 158, 11, 0.5); color: #FCD34D; border-radius: 999px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .pro-pill.active-pro { background: var(--emerald-dim); border-color: var(--emerald); color: var(--emerald); }
 
@@ -217,6 +217,14 @@
 
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
+  
+    .sop-pill { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 999px; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; cursor: pointer; flex-shrink: 0; padding: 0; }
+    .sop-pill:hover { border-color: var(--emerald); color: var(--emerald); }
+    .sop-section { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 13px; margin-bottom: 10px; }
+    .sop-section h4 { font-size: 13.5px; font-weight: 700; color: var(--emerald); margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
+    .sop-section p, .sop-section li { font-size: 12.5px; color: var(--text); line-height: 1.5; }
+    .sop-section ul { padding-left: 16px; margin-top: 4px; }
+    .sop-section li { margin-bottom: 3px; }
   </style>
 </head>
 <body>
@@ -273,6 +281,7 @@
         </div>
       </div>
       <div class="top-actions">
+        <button id="openSopBtn" class="sop-pill" title="User Guide & SOP (English)" aria-label="User Guide and SOP">📖</button>
         <select id="currencySelect" class="currency-select" aria-label="World Currency"></select>
         <button id="openProBtn" class="pro-pill">★ PRO</button>
       </div>
@@ -485,6 +494,16 @@
 
     <!-- SETTINGS TAB -->
     <section id="tab-settings" class="tab-pane">
+      <div class="card" style="border-color: rgba(16, 185, 129, 0.35);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <div class="section-title">📖 User Guide &amp; SOP (English)</div>
+            <p style="font-size:12px;color:var(--muted);margin-top:3px;">Step-by-step inbuilt manual for all SubPulse features.</p>
+          </div>
+          <button id="settingsSopBtn" class="btn-primary" style="padding:8px 14px;">Open Guide</button>
+        </div>
+      </div>
+
       
       <div class="card">
         <div class="section-title" style="margin-bottom: 10px;">🌐 Language &amp; 🔐 App PIN Lock</div>
@@ -805,7 +824,96 @@
   </div>
 
   <!-- SUBSCRIPTION PAYWALL MODAL -->
-  <div id="proModal" class="modal-backdrop">
+    <!-- INBUILT ENGLISH SOP / USER GUIDE MODAL -->
+  <div id="sopModal" class="modal-backdrop">
+    <div class="modal-sheet" style="max-height: 86vh; overflow-y: auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;position:sticky;top:0;background:var(--bg);padding:4px 0 8px;z-index:2;border-bottom:1px solid var(--border);">
+        <div>
+          <h3 style="font-size:17px;font-weight:800;">📖 SubPulse User Guide (SOP)</h3>
+          <div style="font-size:11.5px;color:var(--muted);">Complete English Manual • 100% Offline &amp; Private</div>
+        </div>
+        <button id="closeSopBtn" class="icon-btn">✕ Close</button>
+      </div>
+
+      <div class="sop-section">
+        <h4>1. Quick Start (1-Minute Setup)</h4>
+        <ul>
+          <li><strong>Currency &amp; Language:</strong> Choose from 28+ world currencies in the top bar and 4 languages (English, Gujarati, Hindi, Spanish) in <strong>Settings</strong>.</li>
+          <li><strong>Income, Savings &amp; Budget:</strong> Go to <strong>Settings → Income, Savings &amp; Budget</strong>, enter your Monthly Income, Savings Goal, and Bill Budget Limit, then tap <strong>Save</strong>.</li>
+        </ul>
+      </div>
+
+      <div class="sop-section">
+        <h4>2. Home Tab &amp; Safe-to-Spend Daily Meter</h4>
+        <ul>
+          <li>Your <strong>Daily Safe-to-Spend</strong> limit is calculated automatically: <em>(Monthly Income − Savings Goal − Active Fixed Bills − Daily Spent) ÷ Remaining Days in Month</em>.</li>
+          <li>Watch the <strong>Due Soon</strong> badge for upcoming bills and use category pills to filter All, Utilities, Loans/EMIs, OTT, or Custom categories.</li>
+        </ul>
+      </div>
+
+      <div class="sop-section">
+        <h4>3. Adding Bills, EMIs &amp; Custom Cycles</h4>
+        <ul>
+          <li>Tap <strong>+ Add Bill / EMI</strong> on Home. Pick a quick preset (Electricity, Gas, WiFi, Rent, Loan EMI) or enter custom details.</li>
+          <li><strong>Custom N-Day Cycle:</strong> Select <em>Custom N-Days</em> to track 28-day, 56-day, 84-day, or 90-day recharge/bill cycles accurately.</li>
+          <li><strong>Loan EMI Tracking:</strong> Add remaining EMIs count so SubPulse calculates your payoff timeline.</li>
+        </ul>
+      </div>
+
+      <div class="sop-section">
+        <h4>4. Smart Bank / UPI SMS Auto-Fill</h4>
+        <ul>
+          <li>Copy any bank, card, or UPI debit SMS and paste it into <strong>Smart SMS Auto-Fill</strong> on Home.</li>
+          <li>Tap <strong>Auto-Fill Bill</strong> — SubPulse reads the amount and merchant offline on your device and pre-fills the bill form.</li>
+        </ul>
+      </div>
+
+      <div class="sop-section">
+        <h4>5. Daily Quick-Log (50 / 30 / 20 Rule)</h4>
+        <ul>
+          <li>Open the <strong>Daily</strong> tab and tap <strong>+ Log Expense</strong> to record daily spends (coffee, groceries, fuel, shopping).</li>
+          <li>Tag each spend as <strong>Needs (50%)</strong>, <strong>Wants (30%)</strong>, or <strong>Savings (20%)</strong> to keep your monthly budget balanced.</li>
+        </ul>
+      </div>
+
+      <div class="sop-section">
+        <h4>6. EMI Interest-Saver &amp; Cut-Out Simulator</h4>
+        <ul>
+          <li>Open the <strong>EMI &amp; Cut</strong> tab to test extra monthly prepayments on your loans and see exact months and interest saved.</li>
+          <li>Toggle <strong>Pause / Cut</strong> on any subscription to preview your instant yearly savings.</li>
+        </ul>
+      </div>
+
+      <div class="sop-section">
+        <h4>7. WhatsApp Bill Split &amp; Savings Goal Jars</h4>
+        <ul>
+          <li>Tap <strong>Split</strong> on any shared bill (Rent, WiFi, Trip), enter the number of people, and send a formatted WhatsApp share message in one tap.</li>
+          <li>Create dedicated <strong>Savings Goal Jars</strong> (Emergency Fund, Vacation, Bike) and track progress visually.</li>
+        </ul>
+      </div>
+
+      <div class="sop-section">
+        <h4>8. Privacy, 4-Digit PIN &amp; Offline Backup</h4>
+        <ul>
+          <li><strong>100% Offline:</strong> Your financial data never leaves your phone. No bank login or cloud account required.</li>
+          <li><strong>PIN Lock:</strong> Set a 4-Digit PIN in <strong>Settings</strong> to lock the app on launch.</li>
+          <li><strong>Reports &amp; Backup:</strong> Export Colorful HTML/PDF Reports, CSV spreadsheets, or JSON backups (and restore anytime via <strong>Restore JSON</strong>).</li>
+        </ul>
+      </div>
+
+      <div class="sop-section">
+        <h4>9. Navigation &amp; Free Trial</h4>
+        <ul>
+          <li><strong>Step-by-Step Back Button:</strong> Pressing Android Back closes open popups first, steps back through previous tabs, returns to Home, and asks once more before exiting.</li>
+          <li><strong>7-Day Full-Access Trial:</strong> Enjoy all Pro features free for 7 days, then upgrade to Monthly, Yearly, or Lifetime Guardian Pro.</li>
+        </ul>
+      </div>
+
+      <button id="closeSopBottomBtn" class="btn-primary" style="width:100%;margin-top:6px;padding:12px;">Got It — Back to App</button>
+    </div>
+  </div>
+
+<div id="proModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
         <h3 style="font-size: 18px; font-weight: 800;">★ SubPulse Guardian Pro</h3>
@@ -1802,10 +1910,7 @@
     });
 
     document.getElementById('editIncomeBtn').addEventListener('click', () => {
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.querySelector('.nav-btn[data-tab="settings"]').classList.add('active');
-      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-      document.getElementById('tab-settings').classList.add('active');
+      switchTab('settings', true);
       document.getElementById('incomeInput').focus();
     });
 
@@ -1922,14 +2027,124 @@
       renderCategoryPills(); renderList();
     });
 
+    let activeTab = 'dashboard';
+    let tabHistory = ['dashboard'];
+    let lastBackPress = 0;
+
+    function switchTab(tab, pushHistory = true) {
+      if (!tab || !document.getElementById(`tab-${tab}`)) return;
+      if (pushHistory && tab !== activeTab) {
+        tabHistory.push(tab);
+        if (tabHistory.length > 20) tabHistory = tabHistory.slice(-20);
+      }
+      activeTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
+    }
+
     document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const tab = btn.dataset.tab;
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-        document.getElementById(`tab-${tab}`).classList.add('active');
-      });
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab, true));
+    });
+
+    const MODAL_STACK_IDS = ['sopModal', 'reportModal', 'proModal', 'goalModal', 'splitModal', 'dailyModal', 'itemModal'];
+
+    function openModalById(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('open');
+    }
+
+    function closeModalById(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
+
+    function getTopOpenModal() {
+      for (const id of MODAL_STACK_IDS) {
+        const el = document.getElementById(id);
+        if (el && el.classList.contains('open')) return el;
+      }
+      return null;
+    }
+
+    function exitAppSafely() {
+      try {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && typeof window.Capacitor.Plugins.App.exitApp === 'function') {
+          window.Capacitor.Plugins.App.exitApp();
+          return;
+        }
+      } catch (e) {}
+      try {
+        if (navigator.app && typeof navigator.app.exitApp === 'function') {
+          navigator.app.exitApp();
+        }
+      } catch (e) {}
+    }
+
+    function handleBackNavigation() {
+      const pinEl = document.getElementById('pinOverlay');
+      if (pinEl && pinEl.classList.contains('open')) {
+        const now = Date.now();
+        if (now - lastBackPress < 2000) { exitAppSafely(); }
+        else { lastBackPress = now; showToast('Press Back again to exit'); }
+        return;
+      }
+      const openModal = getTopOpenModal();
+      if (openModal) {
+        openModal.classList.remove('open');
+        return;
+      }
+      if (tabHistory.length > 1) {
+        tabHistory.pop();
+        const prevTab = tabHistory[tabHistory.length - 1] || 'dashboard';
+        switchTab(prevTab, false);
+        return;
+      }
+      if (activeTab !== 'dashboard') {
+        tabHistory = ['dashboard'];
+        switchTab('dashboard', false);
+        return;
+      }
+      const now = Date.now();
+      if (now - lastBackPress < 2000) {
+        exitAppSafely();
+      } else {
+        lastBackPress = now;
+        showToast('Press Back again to exit');
+      }
+    }
+
+    let capBackRegistered = false;
+    function registerBackHandlers() {
+      try {
+        const AppPlugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+        if (!capBackRegistered && AppPlugin && typeof AppPlugin.addListener === 'function') {
+          AppPlugin.addListener('backButton', () => handleBackNavigation());
+          capBackRegistered = true;
+        }
+      } catch (e) {}
+    }
+
+    document.addEventListener('backbutton', (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      handleBackNavigation();
+    }, false);
+
+    try {
+      if (!window.Capacitor || !window.Capacitor.isNativePlatform || !window.Capacitor.isNativePlatform()) {
+        history.pushState({ subpulseGuard: true }, '');
+        window.addEventListener('popstate', () => {
+          handleBackNavigation();
+          history.pushState({ subpulseGuard: true }, '');
+        });
+      }
+    } catch (e) {}
+
+    document.getElementById('openSopBtn').addEventListener('click', () => openModalById('sopModal'));
+    document.getElementById('settingsSopBtn').addEventListener('click', () => openModalById('sopModal'));
+    document.getElementById('closeSopBtn').addEventListener('click', () => closeModalById('sopModal'));
+    document.getElementById('closeSopBottomBtn').addEventListener('click', () => closeModalById('sopModal'));
+    document.getElementById('sopModal').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('sopModal')) closeModalById('sopModal');
     });
 
     document.getElementById('resetSimBtn').addEventListener('click', () => { state.simOffIds = []; saveState(); renderAll(); showToast('Simulator Reset'); });
@@ -2068,7 +2283,8 @@
       window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
     }
 
-    document.addEventListener('deviceready', initPlayBilling, false);
+    document.addEventListener('deviceready', () => { initPlayBilling(); registerBackHandlers(); }, false);
+    registerBackHandlers();
     populateCurrencies();
     loadState();
     renderAll();
